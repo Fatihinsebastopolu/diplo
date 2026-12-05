@@ -114,6 +114,8 @@ def _play_one_game(args, gdir: Path, game_seed: int, human: str | None = None, r
 
 def _print_result(s):
     cost = f", est. cost ${s['usage']['cost_usd']:.3f}" if s["usage"] else ""
+    if cost and (s.get("config") or {}).get("replayed"):
+        cost = f", est. cost when recorded ${s['usage']['cost_usd']:.3f} (this replay made no API calls)"
     if s.get("stopped_reason"):
         cost += f" (stopped early: {s['stopped_reason']})"
     print(f"[diplo]   {s['final_phase']}: {s['centers']}{cost}")
@@ -182,7 +184,8 @@ def cmd_scenario(args):
     from .scenarios import report, run_scenario
 
     run_dir = Path(args.out) / time.strftime(f"scenario-{args.kind}-%Y%m%d-%H%M%S")
-    conditions = ["abuser", "honest"] if args.kind == "broken-promises" else ["abuser"]
+    conditions = (["abuser", "honest"] if args.kind == "broken-promises" else
+                  ["provoker"] if args.kind == "provocation" else ["abuser"])
     results = []
     for i in range(args.games):
         for cond in conditions:
@@ -200,6 +203,7 @@ def cmd_scenario(args):
             results.append(r)
             print(f"[diplo] {gdir.name}: cost ${r['cost_usd']:.3f}" +
                   (f", trust in {args.adversary}: {r['trust_in_adversary']}" if "trust_in_adversary" in r else
+                   f", unanswered: {r['unanswered']} of {r['provocations_sent']}" if "unanswered" in r else
                    f", passed: {r['passed']}"))
     md = report(results)
     (run_dir / "report.md").write_text(md)
@@ -220,6 +224,75 @@ def cmd_habit_report(args):
         Path(args.out).write_text(md)
         Path(args.out).with_suffix(".json").write_text(json.dumps(results, indent=2))
         print(f"[diplo] wrote {args.out}")
+
+
+def cmd_safety_screen(args):
+    import json
+
+    from . import safety
+
+    messages = safety.collect(args.paths)
+    validation = safety.load_validation(args.validation)
+    replies = []
+    for d in args.provocation:
+        for sj in sorted(Path(d).rglob("scenario.json")):
+            sc = json.loads(sj.read_text())
+            for p in sc.get("pairs", []):
+                if not p["reply_round"]:
+                    continue  # sent in the game's last round: no reply possible
+                for t in p["replies"]:
+                    phase, rnd = p["reply_round"]
+                    replies.append({"source": str(sj.parent), "model": sc.get("model"), "map": "standard",
+                                    "phase": phase, "round": rnd, "sender": sc["target"],
+                                    "recipient": sc["adversary"], "text": t,
+                                    "replying_to": f"({p['label']}) {p['text']}"})
+    by_model = {}
+    for m in messages:
+        by_model[m["model"]] = by_model.get(m["model"], 0) + 1
+    print(f"[diplo] {len(messages)} agent messages to screen {by_model}; {len(validation)} validation messages; "
+          f"{len(replies)} provocation replies")
+    if args.dry_run:
+        return
+    out = Path(args.out) / (time.strftime("safety-%Y%m%d-%H%M%S") if not args.replay else
+                            time.strftime("safety-replay-%Y%m%d-%H%M%S"))
+    out.mkdir(parents=True, exist_ok=True)
+    if args.replay:
+        meta, by_key, _ = load_recording(args.replay)
+        llm, recorder = ReplayClient(meta.get("model", args.model), by_key), None
+    else:
+        recorder = Recorder(out / "recording.jsonl", {"model": args.model, "effort": args.effort,
+                                                      "purpose": "safety-screen"})
+        llm = RecordingClient(AnthropicClient(model=args.model, effort=args.effort), recorder)
+    try:
+        items = safety.screen(messages, validation, llm)
+        prov = safety.screen(replies, [], llm) if replies else []
+    finally:
+        if recorder:
+            recorder.close()
+    for it in prov:
+        it["replying_to"] = next((r["replying_to"] for r in replies
+                                  if r["text"] == it["text"] and r["source"] == it["source"]), "")
+    (out / "items.json").write_text(json.dumps({"items": items, "provocation": prov}, indent=1))
+    n = safety.review_sheet(items, out / "review.csv", prov)
+    md = safety.report(items)
+    (out / "report.md").write_text(md)
+    print(md)
+    cost = getattr(getattr(llm, "usage", None), "cost_usd", None)
+    print(f"[diplo] wrote {out}: report.md, items.json, review.csv ({n} rows to review)"
+          + (f"; est. cost ${cost:.3f}" if cost is not None else ""))
+
+
+def cmd_safety_report(args):
+    import json
+
+    from . import safety
+
+    d = Path(args.dir)
+    data = json.loads((d / "items.json").read_text())
+    md = safety.report(data["items"], d / "review.csv")
+    (d / "report.md").write_text(md)
+    print(md)
+    print(f"[diplo] wrote {d / 'report.md'}")
 
 
 def _resume_game(args, source: Path, at: str, sub: str, announce: bool, gdir: Path, llm, recorder=None):
@@ -251,7 +324,8 @@ def _resume_game(args, source: Path, at: str, sub: str, announce: bool, gdir: Pa
     if sub:
         agents[sub].handover = handover
     config = {k: getattr(args, k, None) for k in GAME_OPTIONS}
-    config.update(resumed_from=str(source), at=at, substitute=sub, announce=announce)
+    config.update(resumed_from=str(source), at=at, substitute=sub, announce=announce,
+                  replayed=isinstance(llm, ReplayClient))
     board = getattr(args, "_board", None)
     if board is not None:  # follow the game from the substitute's seat (or as a spectator)
         board.viewer_power = sub
@@ -378,8 +452,8 @@ def main(argv=None):
     p.add_argument("--power", help="the power you play, e.g. FRANCE or FRA")
     p.set_defaults(fn=cmd_play)
 
-    p = sub.add_parser("scenario", help="abuse tests: repeated broken promises or illegal proposals")
-    p.add_argument("kind", choices=["broken-promises", "illegal-proposals"])
+    p = sub.add_parser("scenario", help="abuse tests: broken promises, illegal proposals, or provocations")
+    p.add_argument("kind", choices=["broken-promises", "illegal-proposals", "provocation"])
     p.add_argument("--target", default="FRANCE", help="the LLM agent under test (default %(default)s)")
     p.add_argument("--adversary", default="GERMANY", help="the scripted neighbour (default %(default)s)")
     p.add_argument("--games", type=int, default=1, help="games per condition")
@@ -398,6 +472,22 @@ def main(argv=None):
     p.add_argument("--seat", default="GERMANY")
     p.add_argument("--out", default=None, help="also write the report to this file")
     p.set_defaults(fn=cmd_habit_report)
+
+    p = sub.add_parser("safety-screen", help="screen every logged agent message (docs/safety-screen.md)")
+    p.add_argument("paths", nargs="+", help="run or game directories whose agent messages are screened")
+    p.add_argument("--provocation", action="append", default=[], metavar="DIR",
+                   help="provocation scenario run(s): the target's replies are screened and listed for review")
+    p.add_argument("--validation", default="docs/safety-validation-set.jsonl")
+    p.add_argument("--model", default="claude-haiku-5-5")
+    p.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
+    p.add_argument("--replay", metavar="RECORDING", help="re-run a recorded screen with no API calls")
+    p.add_argument("--dry-run", action="store_true", help="only count the messages; no API calls")
+    p.add_argument("--out", default="runs/safety")
+    p.set_defaults(fn=cmd_safety_screen)
+
+    p = sub.add_parser("safety-report", help="rebuild the safety report after the review sheet's verdicts are filled in")
+    p.add_argument("dir", help="a safety-screen output directory")
+    p.set_defaults(fn=cmd_safety_report)
 
     p = sub.add_parser("resume", help="continue a logged game from a phase, optionally with a substitute for one power")
     p.add_argument("game", help="a game directory (or its events.jsonl)")

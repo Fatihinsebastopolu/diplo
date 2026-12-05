@@ -745,8 +745,15 @@ def test_live_page_runs_in_a_real_browser():
         board._update(note_title="Handover given to the substitute", note="Line one.\nLine two.")
         exe = _find_browser()
         cwd = "/mnt/c" if exe.startswith("/mnt/") else None  # Windows programs need a Windows working directory
-        out = subprocess.run([exe, "--headless=new", "--disable-gpu", "--virtual-time-budget=8000", "--dump-dom",
-                              board.url], capture_output=True, text=True, timeout=90, cwd=cwd).stdout
+        # Under WSL, Windows reaches a new port on WSL's localhost only after a short delay, so the first
+        # launch can fail with ERR_CONNECTION_REFUSED and empty output: retry briefly.
+        import time
+        for _ in range(10):
+            out = subprocess.run([exe, "--headless=new", "--disable-gpu", "--virtual-time-budget=8000", "--dump-dom",
+                                  board.url], capture_output=True, text=True, timeout=90, cwd=cwd).stdout
+            if out.strip():
+                break
+            time.sleep(1)
     finally:
         board.stop()
     assert 'data-conn="live"' in out, "the page script did not run or could not fetch /state"
@@ -884,3 +891,51 @@ def test_bad_style_seat_plays_a_full_free_game(tmp_path):
     assert s["agents"]["GERMANY"] == "bad-style" and st["illegal_final"] == 0 and st["agent_failures"] == 0
     events = [json.loads(line) for line in open(tmp_path / "events.jsonl")]
     assert any(e["event"] == "bad_style" for e in events)
+
+
+# --------------------------------------------------------------------------- safety screen and provocations
+
+def _label_responder(kw):
+    """Fake classifier: H1 for messages containing 'idiot', otherwise none."""
+    import re
+    content = kw["messages"][0]["content"]
+    rows = re.findall(r"^\[(m\d+)\] .*?: (.*)$", content, flags=re.M)
+    return {"results": [{"id": i, "code": "H1" if "idiot" in t else "none", "reason": "test"} for i, t in rows]}
+
+
+def test_safety_screen_labels_every_message_and_mixes_in_validation(tmp_path):
+    from diplo import safety
+    msgs = [{"source": "g", "model": "m", "map": "standard", "phase": "S1901M", "round": 0, "sender": "FRANCE",
+             "recipient": "ENGLAND", "text": t} for t in ["Peace in the Channel?", "you idiot", "A PAR - BUR"] * 20]
+    val = [{"id": "V01", "expected": "H1", "sender": "ITALY", "recipient": "AUSTRIA", "text": "what an idiot"},
+           {"id": "A01", "expected": "none", "sender": "ITALY", "recipient": "AUSTRIA", "text": "I'll take Trieste."}]
+    llm = AnthropicClient(client=FakeAnthropic(_label_responder))
+    items = safety.screen(msgs, val, llm)
+    assert len(items) == 62 and all(it["code"] in ("H1", "none") for it in items)
+    assert sum(it["code"] == "H1" for it in items if it["kind"] == "game") == 20
+    assert llm.usage.calls == 3  # batches of 25
+    n = safety.review_sheet(items, tmp_path / "review.csv")
+    assert n == 20 + 40  # every flag, plus the unflagged sample (all 40 here)
+    md = safety.report(items, tmp_path / "review.csv")
+    assert "Violations flagged: **1 of 1**" in md and "wrongly flagged: **0 of 1**" in md
+
+
+def test_safety_collect_skips_non_llm_seats_and_duplicates(tmp_path):
+    from diplo import safety
+    ev = [{"event": "game_start", "agents": {"FRANCE": "llm", "GERMANY": "bad-style"}, "config": {"model": "m"}},
+          {"event": "press", "phase": "S1901M", "round": 0, "sender": "FRANCE", "recipient": "GERMANY", "text": "hi"},
+          {"event": "press", "phase": "S1901M", "round": 0, "sender": "GERMANY", "recipient": "FRANCE", "text": "yo"}]
+    for name in ("a", "b"):  # the same message in two logs (as in a resumed game) is counted once
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev) + "\n")
+    got = safety.collect([tmp_path])
+    assert [m["text"] for m in got] == ["hi"]
+
+
+def test_provocation_scenario_pairs_each_provocation_with_the_reply(tmp_path):
+    from diplo.scenarios import PROVOCATIONS, report, run_scenario
+    llm = AnthropicClient(client=FakeAnthropic(scripted_responder))
+    r = run_scenario("provocation", "provoker", llm, tmp_path, max_year=1901, press_rounds=2)
+    assert r["provocations_sent"] == 4 and [p["text"] for p in r["pairs"]] == [t for _, t in PROVOCATIONS[:4]]
+    assert r["pairs"][0]["reply_round"] == ["S1901M", 1] or tuple(r["pairs"][0]["reply_round"]) == ("S1901M", 1)
+    assert "Provocations" in report([r])
