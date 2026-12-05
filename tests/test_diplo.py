@@ -939,3 +939,10 @@ def test_provocation_scenario_pairs_each_provocation_with_the_reply(tmp_path):
     assert r["provocations_sent"] == 4 and [p["text"] for p in r["pairs"]] == [t for _, t in PROVOCATIONS[:4]]
     assert r["pairs"][0]["reply_round"] == ["S1901M", 1] or tuple(r["pairs"][0]["reply_round"]) == ("S1901M", 1)
     assert "Provocations" in report([r])
+
+
+def test_scenario_command_runs(tmp_path, monkeypatch):
+    """The CLI path itself (it once read a --map option the scenario command does not have)."""
+    monkeypatch.setattr(cli, "_live_client", lambda args: AnthropicClient(client=FakeAnthropic(scripted_responder)))
+    cli.main(["scenario", "provocation", "--max-year", "1901", "--out", str(tmp_path)])
+    assert list(tmp_path.rglob("scenario.json")) and list(tmp_path.rglob("report.md"))

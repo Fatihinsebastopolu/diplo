@@ -191,7 +191,7 @@ def cmd_scenario(args):
         for cond in conditions:
             gdir = run_dir / f"game-{i + 1:03d}-{cond}"
             gdir.mkdir(parents=True, exist_ok=True)
-            meta = {k: getattr(args, k) for k in GAME_OPTIONS}
+            meta = {k: getattr(args, k, None) for k in GAME_OPTIONS}
             meta.update(game_seed=i, human=None, scenario=args.kind, condition=cond)
             recorder = Recorder(gdir / "recording.jsonl", meta)
             llm = RecordingClient(_live_client(args), recorder)
