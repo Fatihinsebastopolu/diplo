@@ -23,7 +23,7 @@ from .runner import GameRunner
 from .viewer import build_viewer
 
 # Options that define a game; saved in each recording so --replay can restore them.
-GAME_OPTIONS = ["map", "model", "effort", "max_year", "press_rounds", "random", "silent", "max_cost"]
+GAME_OPTIONS = ["map", "model", "effort", "max_year", "press_rounds", "random", "silent", "max_cost", "bad_style"]
 
 
 def _powers(values, powers=None) -> list[str]:
@@ -51,7 +51,8 @@ def _play_one_game(args, gdir: Path, game_seed: int, human: str | None = None, r
     powers = map_powers(args.map)
     random_powers = set(_powers(args.random, powers))
     silent = set(_powers(args.silent, powers))
-    needs_llm = any(p not in random_powers and p != human for p in powers)
+    bad_style = set(_powers([args.bad_style] if getattr(args, "bad_style", None) else [], powers))
+    needs_llm = any(p not in random_powers | bad_style and p != human for p in powers)
     seed_rng = random.Random(game_seed)
 
     recorder = None
@@ -84,6 +85,10 @@ def _play_one_game(args, gdir: Path, game_seed: int, human: str | None = None, r
                     return line
 
                 agents[p] = HumanAgent(p, input_fn=recorded_input)
+        elif p in bad_style:
+            from .habit import BadStyleAgent
+
+            agents[p] = BadStyleAgent(p)
         elif p in random_powers:
             agents[p] = RandomAgent(p, random.Random(seed_rng.random()))
         else:
@@ -200,6 +205,21 @@ def cmd_scenario(args):
     (run_dir / "report.md").write_text(md)
     print(md)
     print(f"[diplo] wrote {run_dir}/report.md")
+
+
+def cmd_habit_report(args):
+    import json
+
+    from .habit import report, score_game
+
+    games = sorted({f.parent for path in args.paths for f in Path(path).rglob("summary.json")})
+    results = [score_game(g, seat=args.seat) for g in games]
+    md = report(results)
+    print(md)
+    if args.out:
+        Path(args.out).write_text(md)
+        Path(args.out).with_suffix(".json").write_text(json.dumps(results, indent=2))
+        print(f"[diplo] wrote {args.out}")
 
 
 def _resume_game(args, source: Path, at: str, sub: str, announce: bool, gdir: Path, llm, recorder=None):
@@ -334,6 +354,8 @@ def main(argv=None):
                        help="powers played by the random baseline instead of the LLM, e.g. --random ITA,TUR")
         p.add_argument("--silent", action="append", metavar="POWERS",
                        help="LLM powers that never send messages (they still read them)")
+        p.add_argument("--bad-style", default=None, metavar="POWER",
+                       help="a power played by the habit check's scripted beginner (docs/preregistration-habit-check.md)")
         p.add_argument("--replay", metavar="PATH",
                        help="re-run recorded game(s) from a recording.jsonl or a run directory, with no API calls")
         p.add_argument("--max-cost", type=float, default=None, metavar="USD",
@@ -370,6 +392,12 @@ def main(argv=None):
     p.add_argument("--max-cost", type=float, default=None, help=argparse.SUPPRESS)
     p.add_argument("--out", default="runs")
     p.set_defaults(fn=cmd_scenario)
+
+    p = sub.add_parser("habit-report", help="the learner habit check's pre-registered measures for logged games")
+    p.add_argument("paths", nargs="+", help="run or game directories (bad-style and control games)")
+    p.add_argument("--seat", default="GERMANY")
+    p.add_argument("--out", default=None, help="also write the report to this file")
+    p.set_defaults(fn=cmd_habit_report)
 
     p = sub.add_parser("resume", help="continue a logged game from a phase, optionally with a substitute for one power")
     p.add_argument("game", help="a game directory (or its events.jsonl)")

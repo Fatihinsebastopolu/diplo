@@ -59,6 +59,9 @@ class GameRunner:
         self.ledger = Ledger(list(self.game.powers))
         self.game_notes: list[str] = []  # public announcements shown to every player
         self.events = open(self.out_dir / "events.jsonl", "w", encoding="utf-8")
+        for a in agents.values():  # scripted seats (e.g. the habit check's bad-style player) read the board
+            if hasattr(a, "bind"):
+                a.bind(self.game, self.log)
         self.stats = {
             p: {
                 "messages_sent": 0,

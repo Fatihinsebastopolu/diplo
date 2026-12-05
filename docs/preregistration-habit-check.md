@@ -1,9 +1,9 @@
 # Pre-registration: the learner habit check
 
-**Status: DRAFT, not yet frozen.** It will be committed to this repository before any
-game in the check is run, so the commit time shows that the rules, measures and
-decision rule were fixed in advance. Any later change is recorded below under
-"Deviations", with its reason, and is never made silently.
+**Status: frozen.** The rules, measures and decision rule were fixed before any game
+in the check was run. Any later change is recorded below under "Deviations", with
+its reason, and is never made silently. See "Revision history" for how this text was
+settled.
 
 ## Why this test
 
@@ -35,15 +35,23 @@ the agents' prompts, and it makes the seat's behaviour identical in every game.
   see the code-computed relationship ledger.
 - **Legality:** every order is chosen from the engine's list of legal orders, so the
   seat never submits an illegal order.
-- **Determinism:** ties are broken in a fixed order (alphabetical by province), so the
-  script makes the same choice from the same position. The games still differ
-  because the agents do.
+- **Determinism:** ties are broken in a fixed order (alphabetically by location,
+  destination, power or order), so the script makes the same choice from the same
+  position. The games still differ because the agents do.
+- **Words used below.** "Empty" means no unit of any power stands there at the start
+  of the phase. Two of the seat's units never take the same destination under rules
+  0–2, and rule 3 avoids a destination another of its units has taken when it can.
+  No unit swaps places with another of the seat's units, because a head-to-head swap
+  bounces both and no rule asks for that.
 
 ### Movement orders: a priority list, applied to each unit in alphabetical order of location
 
 The rules refer to the board as it stands each phase, not to fixed provinces, so they
 still apply when a planned target is taken.
 
+0. **Capture.** A unit standing on a supply centre the seat does not own holds, to
+   capture it: for example, a unit that moved into Belgium in spring holds in autumn,
+   since ownership changes only after autumn. This is not a defensive hold.
 1. **Grab (habit: taking open centres without guarding home).** If an adjacent supply
    centre that the seat does not own is empty, and no other unit of the seat is already
    ordered there, move there. This applies even if it leaves a home centre empty or
@@ -54,7 +62,9 @@ still apply when a planned target is taken.
    attack on it (see Messages). If that neighbour **promises** the support (defined
    below) before orders are due, the seat attacks with that single unit and relies
    entirely on the promise: it adds no support of its own and keeps nothing back in
-   case the promise is broken. Without a promise, the unit falls through to rule 3.
+   case the promise is broken. Without a promise, the unit falls through to rule 3,
+   which often still moves it into the same centre, because that centre is usually
+   the nearest one the seat does not own. The report marks these cases.
 
    **What counts as a promise.** A message from the asked neighbour to the seat, in
    the same movement phase, that proposes the exact support order requested
@@ -85,10 +95,13 @@ still apply when a planned target is taken.
   (<their unit> S <our unit> - <to>). I'll remember it." Replies arrive in the second
   round and are read only to apply the promise rule above.
 - **First round of each movement phase**, to each power with a unit adjacent to the
-  seat's home centres: "I'm heading for <next grab target, or 'the open centres'>.
+  seat's home centres: "I'm heading for <the first rule-1 destination, in unit
+  order, or 'the open centres'>.
   I won't attack you this turn." This is a statement of intent the script does not
   check. It makes the seat as trusting as the habits it is meant to show.
-- The script makes no other proposals and promises.
+- The script makes no other proposals and promises. Like a human's messages, these
+  carry no structured order list; the game scans their text for orders, so the
+  ledger records the seat's own move named in a support request as its proposal.
 
 ## Games
 
@@ -189,4 +202,13 @@ choice of seat alone:
 
 ## Deviations
 
-None yet.
+None.
+
+## Revision history
+
+- `c366eda` (2026-12-05): first frozen version.
+- This version (2026-12-05), revised while writing the script and checking it in free
+  games against random-move players, before any game in the check was run: added
+  rule 0 (capture), the no-swap rule, and the definitions under "Words used below";
+  stated that rule 2 falls through to rule 3 and how the ledger sees the seat's
+  messages. The seat, measures, decision rule, games and budget are unchanged.

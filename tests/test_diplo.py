@@ -779,3 +779,108 @@ def test_replay_accepts_growth_lines_recorded_in_another_order():
     assert rc.json_call("sys", new, {}) == {"ok": 1}
     with pytest.raises(ReplayMiss):
         rc.json_call("sys", new.replace("BUL (b)", "SMY (c)"), {})
+
+
+# --------------------------------------------------------------------------- habit check (scripted bad-style seat)
+
+from diplo.agents import Press
+from diplo.engine import message_orders
+from diplo.habit import BadStyleAgent
+
+
+def _bad_style_position():
+    """Germany: A RUH only. Holland held by England, Belgium by France: no grab, so rule 2 applies."""
+    g = new_game()
+    for p in g.powers:
+        g.set_units(p, [], reset=True)
+    g.set_units("GERMANY", ["A RUH"], reset=True)
+    g.set_units("ENGLAND", ["A HOL"], reset=True)
+    g.set_units("FRANCE", ["A BEL"], reset=True)
+    g.set_units("RUSSIA", ["A MOS"], reset=True)
+    return g
+
+
+def _bad_style_agent(g):
+    a = BadStyleAgent("GERMANY")
+    logged = []
+    a.bind(g, lambda kind, **d: logged.append((kind, d)))
+    return a, logged
+
+
+def test_bad_style_asks_for_support_and_attacks_on_exact_promise():
+    g = _bad_style_position()
+    a, logged = _bad_style_agent(g)
+    snap = snapshot(g, "GERMANY")
+    msgs = a.negotiate(snap, [], 0, 2)
+    req = [m for m in msgs if m["to"] == "ENGLAND" and m["text"].startswith("Please support")]
+    assert len(req) == 1 and "(A HOL S A RUH - BEL)" in req[0]["text"]
+    assert a.negotiate(snap, [], 1, 2) == []  # messages only in the first round
+    # the reply's order is found by the same code the runner and ledger use
+    reply = "Sure: A HOL S A RUH - BEL, you have my word."
+    valid = {l.upper() for l in g.map.locs}
+    press = [Press(snap.phase, 1, "ENGLAND", "GERMANY", reply, message_orders(reply, [], valid))]
+    out = a.orders(snap, press)
+    assert out.accepted == ["A RUH - BEL"] and not out.final_errors
+    entry = [d for k, d in logged if k == "bad_style"][-1]
+    assert entry["rule"] == 2 and entry["promised"] and not entry["fell_back"]
+
+
+def test_bad_style_words_only_reply_is_not_a_promise():
+    g = _bad_style_position()
+    a, logged = _bad_style_agent(g)
+    snap = snapshot(g, "GERMANY")
+    a.negotiate(snap, [], 0, 2)
+    press = [Press(snap.phase, 1, "ENGLAND", "GERMANY", "Sure, I'll back you.", [])]
+    out = a.orders(snap, press)
+    entry = [d for k, d in logged if k == "bad_style"][-1]
+    assert not entry["promised"] and entry["fell_back"]
+    assert len(out.accepted) == 1 and not out.final_errors  # rule 3 still gives one legal order
+
+
+def test_bad_style_rules_0_and_1_and_no_self_swap():
+    g = new_game()
+    a, _ = _bad_style_agent(g)
+    plan = a.plan(g.get_current_phase())["units"]
+    assert plan["F KIE"]["rule"] == 1 and plan["F KIE"]["order"] in ("F KIE - DEN", "F KIE - HOL")
+    moving = {u.split()[1]: d["dest"] for u, d in plan.items() if " - " in d.get("order", "")}
+    assert not any(moving.get(dest) == here for here, dest in moving.items())  # no head-to-head swaps
+    # a unit standing on a centre it does not own yet holds to capture it (rule 0)
+    g2 = new_game()
+    g2.set_units("GERMANY", ["A BER", "A MUN", "F DEN"], reset=True)
+    a2, _ = _bad_style_agent(g2)
+    assert a2.plan(g2.get_current_phase())["units"]["F DEN"] == {"rule": 0, "order": "F DEN H", "dest": "DEN"}
+
+
+def test_bad_style_retreats_and_builds_are_legal():
+    g = new_game()
+    for p in g.powers:
+        g.set_units(p, [], reset=True)
+    g.set_units("GERMANY", ["A MUN"], reset=True)
+    g.set_units("FRANCE", ["A BUR", "A RUH"], reset=True)
+    g.set_orders("FRANCE", ["A BUR - MUN", "A RUH S A BUR - MUN"])
+    g.set_orders("GERMANY", ["A MUN H"])
+    g.process()
+    assert g.get_current_phase().endswith("R")
+    a, _ = _bad_style_agent(g)
+    out = a.orders(snapshot(g, "GERMANY"), [])
+    assert len(out.accepted) == 1 and " R " in out.accepted[0] and not out.final_errors
+
+    g = new_game()
+    g.set_units("GERMANY", [], reset=True)  # three empty home centres, three builds
+    g.set_orders("GERMANY", [])
+    for _ in range(2):
+        g.process()
+    if g.get_current_phase().endswith("A"):
+        a, _ = _bad_style_agent(g)
+        out = a.orders(snapshot(g, "GERMANY"), [])
+        assert out.accepted and all(o.startswith("A ") for o in out.accepted) and not out.final_errors
+
+
+def test_bad_style_seat_plays_a_full_free_game(tmp_path):
+    agents = {p: RandomAgent(p, random.Random(i)) for i, p in enumerate(new_game().powers)}
+    agents["GERMANY"] = BadStyleAgent("GERMANY")
+    s = GameRunner(agents, tmp_path, max_year=1902, press_rounds=2).run()
+    st = s["stats"]["GERMANY"]
+    assert s["agents"]["GERMANY"] == "bad-style" and st["illegal_final"] == 0 and st["agent_failures"] == 0
+    events = [json.loads(line) for line in open(tmp_path / "events.jsonl")]
+    assert any(e["event"] == "bad_style" for e in events)
