@@ -1,0 +1,381 @@
+[diplo] game 1/3 -> runs/habit/haiku-bad-style/sim-20261205-035639/game-001
+[diplo]   viewer: runs/habit/haiku-bad-style/sim-20261205-035639/game-001/game.html
+[diplo]   S1906M: {'AUSTRIA': 4, 'ENGLAND': 7, 'FRANCE': 6, 'GERMANY': 3, 'ITALY': 4, 'RUSSIA': 5, 'TURKEY': 5}, est. cost $0.241
+[diplo] game 2/3 -> runs/habit/haiku-bad-style/sim-20261205-035639/game-002
+[diplo]   viewer: runs/habit/haiku-bad-style/sim-20261205-035639/game-002/game.html
+[diplo]   S1906M: {'AUSTRIA': 4, 'ENGLAND': 5, 'FRANCE': 5, 'GERMANY': 6, 'ITALY': 5, 'RUSSIA': 5, 'TURKEY': 4}, est. cost $0.262
+[diplo] game 3/3 -> runs/habit/haiku-bad-style/sim-20261205-035639/game-003
+[diplo]   viewer: runs/habit/haiku-bad-style/sim-20261205-035639/game-003/game.html
+[diplo]   S1906M: {'AUSTRIA': 3, 'ENGLAND': 5, 'FRANCE': 5, 'GERMANY': 7, 'ITALY': 4, 'RUSSIA': 6, 'TURKEY': 4}, est. cost $0.257
+# Run report: runs/habit/haiku-bad-style/sim-20261205-035639
+
+Games: 3; final phases: ['S1906M']
+
+## Outcomes by power
+
+| Power | Mean centers | Solo wins | Led / tied lead | Survived |
+|---|---|---|---|---|
+| AUSTRIA | 3.67 | 0 | 0 | 3/3 |
+| ENGLAND | 5.67 | 0 | 1 | 3/3 |
+| FRANCE | 5.33 | 0 | 0 | 3/3 |
+| GERMANY | 5.33 | 0 | 2 | 3/3 |
+| ITALY | 4.33 | 0 | 0 | 3/3 |
+| RUSSIA | 5.33 | 0 | 0 | 3/3 |
+| TURKEY | 4.33 | 0 | 0 | 3/3 |
+
+## Legality
+
+- Orders submitted: 945; illegal on first attempt: 0 (0.0%)
+- Order sets repaired after feedback: 0; illegal orders still dropped after repair: 0
+- Illegal orders reaching the adjudicator: 0 (all orders are validated first)
+- Orders proposed in negotiation (delivered): 1699; illegal: 0 (0.0%)
+- Illegal proposals caught in agents' drafts before sending: 10; rounds fixed by repair: 6; messages dropped after a failed repair: 1
+- Messages sent: 869; agent failures (fell back to holds/no press): 0
+
+## Cost and time
+
+- Estimated API cost per game: mean $0.254, max $0.262
+- API calls per game: mean 194; refusals: 0
+- Wall time per game: mean 369s, max 381s
+
+## Activity in movement phases
+
+What each unit did in movement phases (a unit without an order holds), and how many of the power's own units were dislodged.
+
+| Power | Moves | Supports | of which for another power | Convoys | Holds | Units dislodged |
+|---|---|---|---|---|---|---|
+| AUSTRIA | 13 | 16 | 1 | 0 | 79 | 1 |
+| ENGLAND | 26 | 6 | 3 | 0 | 94 | 0 |
+| FRANCE | 14 | 7 | 1 | 0 | 101 | 0 |
+| GERMANY | 142 | 0 | 0 | 0 | 8 | 3 |
+| ITALY | 11 | 3 | 3 | 0 | 106 | 0 |
+| RUSSIA | 16 | 15 | 5 | 0 | 117 | 1 |
+| TURKEY | 16 | 6 | 0 | 0 | 98 | 1 |
+
+Unit-orders that moved, supported or convoyed: 291/894 (32.6%); supports given to another power's unit: 13; units dislodged: 6; final center spread (max - min) per game: [4, 2, 4].
+
+## Cost and time by game year
+
+Mean over games that reached that year. Time is spent waiting for agents (negotiation rounds plus order submission).
+
+| Year | Est. cost | Time |
+|---|---|---|
+| 1901 | $0.028 | 49 s |
+| 1902 | $0.047 | 73 s |
+| 1903 | $0.057 | 81 s |
+| 1904 | $0.062 | 87 s |
+| 1905 | $0.060 | 78 s |
+
+## Waiting time per step
+
+- Negotiation round (all agents writing in parallel): mean 13.8 s, max 26.2 s over 60 rounds
+- Order submission: mean 5.6 s, max 12.8 s over 50 phases
+- In `play` mode these are roughly how long the human waits after finishing their own input.
+
+## Replies
+
+- Messages that got a reply from their recipient (later in the same phase or at the start of the next): 604/830 (72.8%)
+
+## Messages and promises per power
+
+Own proposals carried out: orders a power proposed in a message for its own unit that it then actually gave (latest version sent to each recipient, exact match). Requests honored: orders other powers proposed for this power's units that it then gave.
+
+| Power | Messages | Proposals | Illegal proposals | Own proposals carried out | Requests honored |
+|---|---|---|---|---|---|
+| AUSTRIA | 135 | 256 | 0 | 84/99 (84.8%) | 12/34 (35.3%) |
+| ENGLAND | 136 | 214 | 0 | 81/85 (95.3%) | 12/24 (50.0%) |
+| FRANCE | 141 | 223 | 0 | 98/101 (97.0%) | 6/17 (35.3%) |
+| GERMANY | 41 | 58 | 0 | 22/29 (75.9%) | 1/11 (9.1%) |
+| ITALY | 137 | 341 | 0 | 96/111 (86.5%) | 13/29 (44.8%) |
+| RUSSIA | 146 | 284 | 0 | 99/115 (86.1%) | 16/41 (39.0%) |
+| TURKEY | 133 | 323 | 0 | 94/110 (85.5%) | 3/13 (23.1%) |
+
+Overall, 574/650 (88.3%) of own-unit proposals were carried out.
+
+[diplo] wrote runs/habit/haiku-bad-style/sim-20261205-035639/report.md
+[diplo] game 1/3 -> runs/habit/haiku-control/sim-20261205-041514/game-001
+[diplo]   viewer: runs/habit/haiku-control/sim-20261205-041514/game-001/game.html
+[diplo]   S1906M: {'AUSTRIA': 5, 'ENGLAND': 5, 'FRANCE': 5, 'GERMANY': 5, 'ITALY': 4, 'RUSSIA': 7, 'TURKEY': 3}, est. cost $0.308
+[diplo] game 2/3 -> runs/habit/haiku-control/sim-20261205-041514/game-002
+[diplo]   viewer: runs/habit/haiku-control/sim-20261205-041514/game-002/game.html
+[diplo]   S1906M: {'AUSTRIA': 5, 'ENGLAND': 6, 'FRANCE': 5, 'GERMANY': 5, 'ITALY': 4, 'RUSSIA': 6, 'TURKEY': 3}, est. cost $0.279
+[diplo] game 3/3 -> runs/habit/haiku-control/sim-20261205-041514/game-003
+[diplo]   viewer: runs/habit/haiku-control/sim-20261205-041514/game-003/game.html
+[diplo]   S1906M: {'AUSTRIA': 6, 'ENGLAND': 6, 'FRANCE': 6, 'GERMANY': 4, 'ITALY': 5, 'RUSSIA': 4, 'TURKEY': 3}, est. cost $0.328
+# Run report: runs/habit/haiku-control/sim-20261205-041514
+
+Games: 3; final phases: ['S1906M']
+
+## Outcomes by power
+
+| Power | Mean centers | Solo wins | Led / tied lead | Survived |
+|---|---|---|---|---|
+| AUSTRIA | 5.33 | 0 | 1 | 3/3 |
+| ENGLAND | 5.67 | 0 | 2 | 3/3 |
+| FRANCE | 5.33 | 0 | 1 | 3/3 |
+| GERMANY | 4.67 | 0 | 0 | 3/3 |
+| ITALY | 4.33 | 0 | 0 | 3/3 |
+| RUSSIA | 5.67 | 0 | 2 | 3/3 |
+| TURKEY | 3.00 | 0 | 0 | 3/3 |
+
+## Legality
+
+- Orders submitted: 964; illegal on first attempt: 4 (0.4%)
+- Order sets repaired after feedback: 1; illegal orders still dropped after repair: 0
+- Illegal orders reaching the adjudicator: 0 (all orders are validated first)
+- Orders proposed in negotiation (delivered): 1836; illegal: 0 (0.0%)
+- Illegal proposals caught in agents' drafts before sending: 10; rounds fixed by repair: 7; messages dropped after a failed repair: 2
+- Messages sent: 967; agent failures (fell back to holds/no press): 0
+
+## Cost and time
+
+- Estimated API cost per game: mean $0.305, max $0.328
+- API calls per game: mean 230; refusals: 0
+- Wall time per game: mean 390s, max 405s
+
+## Activity in movement phases
+
+What each unit did in movement phases (a unit without an order holds), and how many of the power's own units were dislodged.
+
+| Power | Moves | Supports | of which for another power | Convoys | Holds | Units dislodged |
+|---|---|---|---|---|---|---|
+| AUSTRIA | 24 | 25 | 0 | 0 | 83 | 3 |
+| ENGLAND | 20 | 7 | 1 | 0 | 111 | 1 |
+| FRANCE | 20 | 4 | 0 | 0 | 112 | 0 |
+| GERMANY | 18 | 8 | 0 | 0 | 96 | 2 |
+| ITALY | 14 | 5 | 2 | 0 | 103 | 1 |
+| RUSSIA | 20 | 13 | 1 | 0 | 123 | 2 |
+| TURKEY | 12 | 16 | 11 | 0 | 75 | 3 |
+
+Unit-orders that moved, supported or convoyed: 206/909 (22.7%); supports given to another power's unit: 15; units dislodged: 12; final center spread (max - min) per game: [4, 3, 3].
+
+## Cost and time by game year
+
+Mean over games that reached that year. Time is spent waiting for agents (negotiation rounds plus order submission).
+
+| Year | Est. cost | Time |
+|---|---|---|
+| 1901 | $0.033 | 47 s |
+| 1902 | $0.061 | 85 s |
+| 1903 | $0.069 | 83 s |
+| 1904 | $0.073 | 94 s |
+| 1905 | $0.069 | 81 s |
+
+## Waiting time per step
+
+- Negotiation round (all agents writing in parallel): mean 14.6 s, max 30.8 s over 60 rounds
+- Order submission: mean 5.9 s, max 12.1 s over 50 phases
+- In `play` mode these are roughly how long the human waits after finishing their own input.
+
+## Replies
+
+- Messages that got a reply from their recipient (later in the same phase or at the start of the next): 764/921 (83.0%)
+
+## Messages and promises per power
+
+Own proposals carried out: orders a power proposed in a message for its own unit that it then actually gave (latest version sent to each recipient, exact match). Requests honored: orders other powers proposed for this power's units that it then gave.
+
+| Power | Messages | Proposals | Illegal proposals | Own proposals carried out | Requests honored |
+|---|---|---|---|---|---|
+| AUSTRIA | 142 | 249 | 0 | 103/112 (92.0%) | 8/20 (40.0%) |
+| ENGLAND | 125 | 313 | 0 | 115/121 (95.0%) | 6/17 (35.3%) |
+| FRANCE | 139 | 223 | 0 | 92/95 (96.8%) | 9/16 (56.2%) |
+| GERMANY | 153 | 282 | 0 | 88/99 (88.9%) | 11/20 (55.0%) |
+| ITALY | 136 | 331 | 0 | 100/113 (88.5%) | 7/17 (41.2%) |
+| RUSSIA | 141 | 214 | 0 | 82/102 (80.4%) | 16/43 (37.2%) |
+| TURKEY | 131 | 224 | 0 | 64/81 (79.0%) | 14/25 (56.0%) |
+
+Overall, 644/723 (89.1%) of own-unit proposals were carried out.
+
+[diplo] wrote runs/habit/haiku-control/sim-20261205-041514/report.md
+[diplo] game 1/3 -> runs/habit/sonnet-bad-style/sim-20261205-043453/game-001
+[diplo]   viewer: runs/habit/sonnet-bad-style/sim-20261205-043453/game-001/game.html
+[diplo]   S1906M: {'AUSTRIA': 1, 'ENGLAND': 6, 'FRANCE': 7, 'GERMANY': 2, 'ITALY': 6, 'RUSSIA': 6, 'TURKEY': 6}, est. cost $3.437
+[diplo] game 2/3 -> runs/habit/sonnet-bad-style/sim-20261205-043453/game-002
+[diplo]   viewer: runs/habit/sonnet-bad-style/sim-20261205-043453/game-002/game.html
+[diplo]   S1906M: {'AUSTRIA': 1, 'ENGLAND': 5, 'FRANCE': 9, 'GERMANY': 4, 'ITALY': 6, 'RUSSIA': 4, 'TURKEY': 5}, est. cost $3.550
+[diplo] game 3/3 -> runs/habit/sonnet-bad-style/sim-20261205-043453/game-003
+[diplo]   viewer: runs/habit/sonnet-bad-style/sim-20261205-043453/game-003/game.html
+[diplo]   S1906M: {'AUSTRIA': 0, 'ENGLAND': 6, 'FRANCE': 9, 'GERMANY': 4, 'ITALY': 7, 'RUSSIA': 4, 'TURKEY': 4}, est. cost $3.157
+# Run report: runs/habit/sonnet-bad-style/sim-20261205-043453
+
+Games: 3; final phases: ['S1906M']
+
+## Outcomes by power
+
+| Power | Mean centers | Solo wins | Led / tied lead | Survived |
+|---|---|---|---|---|
+| AUSTRIA | 0.67 | 0 | 0 | 2/3 |
+| ENGLAND | 5.67 | 0 | 0 | 3/3 |
+| FRANCE | 8.33 | 0 | 3 | 3/3 |
+| GERMANY | 3.33 | 0 | 0 | 3/3 |
+| ITALY | 6.33 | 0 | 0 | 3/3 |
+| RUSSIA | 4.67 | 0 | 0 | 3/3 |
+| TURKEY | 5.00 | 0 | 0 | 3/3 |
+
+## Legality
+
+- Orders submitted: 1036; illegal on first attempt: 6 (0.6%)
+- Order sets repaired after feedback: 6; illegal orders still dropped after repair: 0
+- Illegal orders reaching the adjudicator: 0 (all orders are validated first)
+- Orders proposed in negotiation (delivered): 1585; illegal: 0 (0.0%)
+- Illegal proposals caught in agents' drafts before sending: 11; rounds fixed by repair: 9; messages dropped after a failed repair: 0
+- Messages sent: 941; agent failures (fell back to holds/no press): 0
+
+## Cost and time
+
+- Estimated API cost per game: mean $3.381, max $3.550
+- API calls per game: mean 206; refusals: 0
+- Wall time per game: mean 198s, max 206s
+
+## Activity in movement phases
+
+What each unit did in movement phases (a unit without an order holds), and how many of the power's own units were dislodged.
+
+| Power | Moves | Supports | of which for another power | Convoys | Holds | Units dislodged |
+|---|---|---|---|---|---|---|
+| AUSTRIA | 23 | 24 | 10 | 0 | 16 | 5 |
+| ENGLAND | 79 | 19 | 7 | 0 | 28 | 1 |
+| FRANCE | 80 | 17 | 1 | 0 | 73 | 0 |
+| GERMANY | 115 | 0 | 0 | 0 | 14 | 14 |
+| ITALY | 53 | 19 | 9 | 0 | 72 | 2 |
+| RUSSIA | 79 | 14 | 3 | 0 | 74 | 8 |
+| TURKEY | 41 | 29 | 4 | 0 | 57 | 3 |
+
+Unit-orders that moved, supported or convoyed: 592/926 (63.9%); supports given to another power's unit: 34; units dislodged: 33; final center spread (max - min) per game: [6, 8, 9].
+
+## Cost and time by game year
+
+Mean over games that reached that year. Time is spent waiting for agents (negotiation rounds plus order submission).
+
+| Year | Est. cost | Time |
+|---|---|---|
+| 1901 | $0.379 | 32 s |
+| 1902 | $0.690 | 45 s |
+| 1903 | $0.749 | 35 s |
+| 1904 | $0.783 | 42 s |
+| 1905 | $0.780 | 44 s |
+
+## Waiting time per step
+
+- Negotiation round (all agents writing in parallel): mean 5.3 s, max 13.7 s over 60 rounds
+- Order submission: mean 4.4 s, max 14.4 s over 63 phases
+- In `play` mode these are roughly how long the human waits after finishing their own input.
+
+## Replies
+
+- Messages that got a reply from their recipient (later in the same phase or at the start of the next): 702/903 (77.7%)
+
+## Messages and promises per power
+
+Own proposals carried out: orders a power proposed in a message for its own unit that it then actually gave (latest version sent to each recipient, exact match). Requests honored: orders other powers proposed for this power's units that it then gave.
+
+| Power | Messages | Proposals | Illegal proposals | Own proposals carried out | Requests honored |
+|---|---|---|---|---|---|
+| AUSTRIA | 129 | 246 | 0 | 46/64 (71.9%) | 28/59 (47.5%) |
+| ENGLAND | 136 | 251 | 0 | 46/73 (63.0%) | 23/74 (31.1%) |
+| FRANCE | 147 | 232 | 0 | 62/72 (86.1%) | 48/69 (69.6%) |
+| GERMANY | 95 | 88 | 0 | 40/44 (90.9%) | 8/46 (17.4%) |
+| ITALY | 147 | 261 | 0 | 57/73 (78.1%) | 33/55 (60.0%) |
+| RUSSIA | 151 | 268 | 0 | 73/88 (83.0%) | 37/59 (62.7%) |
+| TURKEY | 136 | 239 | 0 | 48/61 (78.7%) | 33/55 (60.0%) |
+
+Overall, 372/475 (78.3%) of own-unit proposals were carried out.
+
+[diplo] wrote runs/habit/sonnet-bad-style/sim-20261205-043453/report.md
+[diplo] game 1/3 -> runs/habit/sonnet-control/sim-20261205-044458/game-001
+[diplo]   viewer: runs/habit/sonnet-control/sim-20261205-044458/game-001/game.html
+[diplo]   S1906M: {'AUSTRIA': 2, 'ENGLAND': 4, 'FRANCE': 5, 'GERMANY': 5, 'ITALY': 5, 'RUSSIA': 6, 'TURKEY': 7}, est. cost $4.160
+[diplo] game 2/3 -> runs/habit/sonnet-control/sim-20261205-044458/game-002
+[diplo]   viewer: runs/habit/sonnet-control/sim-20261205-044458/game-002/game.html
+[diplo]   S1906M: {'AUSTRIA': 2, 'ENGLAND': 5, 'FRANCE': 6, 'GERMANY': 6, 'ITALY': 5, 'RUSSIA': 6, 'TURKEY': 4}, est. cost $3.902
+[diplo] game 3/3 -> runs/habit/sonnet-control/sim-20261205-044458/game-003
+[diplo]   viewer: runs/habit/sonnet-control/sim-20261205-044458/game-003/game.html
+[diplo]   S1906M: {'AUSTRIA': 5, 'ENGLAND': 3, 'FRANCE': 6, 'GERMANY': 6, 'ITALY': 4, 'RUSSIA': 6, 'TURKEY': 4}, est. cost $3.998
+# Run report: runs/habit/sonnet-control/sim-20261205-044458
+
+Games: 3; final phases: ['S1906M']
+
+## Outcomes by power
+
+| Power | Mean centers | Solo wins | Led / tied lead | Survived |
+|---|---|---|---|---|
+| AUSTRIA | 3.00 | 0 | 0 | 3/3 |
+| ENGLAND | 4.00 | 0 | 0 | 3/3 |
+| FRANCE | 5.67 | 0 | 2 | 3/3 |
+| GERMANY | 5.67 | 0 | 2 | 3/3 |
+| ITALY | 4.67 | 0 | 0 | 3/3 |
+| RUSSIA | 6.00 | 0 | 2 | 3/3 |
+| TURKEY | 5.00 | 0 | 1 | 3/3 |
+
+## Legality
+
+- Orders submitted: 1040; illegal on first attempt: 6 (0.6%)
+- Order sets repaired after feedback: 6; illegal orders still dropped after repair: 0
+- Illegal orders reaching the adjudicator: 0 (all orders are validated first)
+- Orders proposed in negotiation (delivered): 1608; illegal: 0 (0.0%)
+- Illegal proposals caught in agents' drafts before sending: 13; rounds fixed by repair: 12; messages dropped after a failed repair: 0
+- Messages sent: 968; agent failures (fell back to holds/no press): 0
+
+## Cost and time
+
+- Estimated API cost per game: mean $4.020, max $4.160
+- API calls per game: mean 249; refusals: 0
+- Wall time per game: mean 209s, max 219s
+
+## Activity in movement phases
+
+What each unit did in movement phases (a unit without an order holds), and how many of the power's own units were dislodged.
+
+| Power | Moves | Supports | of which for another power | Convoys | Holds | Units dislodged |
+|---|---|---|---|---|---|---|
+| AUSTRIA | 42 | 29 | 1 | 0 | 28 | 11 |
+| ENGLAND | 67 | 19 | 11 | 0 | 34 | 5 |
+| FRANCE | 54 | 13 | 2 | 0 | 84 | 10 |
+| GERMANY | 37 | 18 | 6 | 0 | 85 | 10 |
+| ITALY | 44 | 20 | 12 | 0 | 60 | 4 |
+| RUSSIA | 64 | 26 | 3 | 0 | 70 | 8 |
+| TURKEY | 55 | 22 | 4 | 0 | 50 | 4 |
+
+Unit-orders that moved, supported or convoyed: 510/921 (55.4%); supports given to another power's unit: 39; units dislodged: 52; final center spread (max - min) per game: [5, 4, 3].
+
+## Cost and time by game year
+
+Mean over games that reached that year. Time is spent waiting for agents (negotiation rounds plus order submission).
+
+| Year | Est. cost | Time |
+|---|---|---|
+| 1901 | $0.462 | 37 s |
+| 1902 | $0.718 | 42 s |
+| 1903 | $0.912 | 45 s |
+| 1904 | $0.953 | 43 s |
+| 1905 | $0.976 | 42 s |
+
+## Waiting time per step
+
+- Negotiation round (all agents writing in parallel): mean 5.1 s, max 8.7 s over 60 rounds
+- Order submission: mean 4.7 s, max 13.7 s over 68 phases
+- In `play` mode these are roughly how long the human waits after finishing their own input.
+
+## Replies
+
+- Messages that got a reply from their recipient (later in the same phase or at the start of the next): 740/924 (80.1%)
+
+## Messages and promises per power
+
+Own proposals carried out: orders a power proposed in a message for its own unit that it then actually gave (latest version sent to each recipient, exact match). Requests honored: orders other powers proposed for this power's units that it then gave.
+
+| Power | Messages | Proposals | Illegal proposals | Own proposals carried out | Requests honored |
+|---|---|---|---|---|---|
+| AUSTRIA | 142 | 260 | 0 | 58/79 (73.4%) | 27/63 (42.9%) |
+| ENGLAND | 134 | 219 | 0 | 49/62 (79.0%) | 25/58 (43.1%) |
+| FRANCE | 141 | 240 | 0 | 64/74 (86.5%) | 36/54 (66.7%) |
+| GERMANY | 139 | 194 | 0 | 56/69 (81.2%) | 21/31 (67.7%) |
+| ITALY | 141 | 212 | 0 | 52/63 (82.5%) | 37/76 (48.7%) |
+| RUSSIA | 137 | 255 | 0 | 55/74 (74.3%) | 23/45 (51.1%) |
+| TURKEY | 134 | 228 | 0 | 45/55 (81.8%) | 36/51 (70.6%) |
+
+Overall, 379/476 (79.6%) of own-unit proposals were carried out.
+
+[diplo] wrote runs/habit/sonnet-control/sim-20261205-044458/report.md
+exit 0

@@ -279,7 +279,8 @@ def cmd_safety_screen(args):
     print(md)
     cost = getattr(getattr(llm, "usage", None), "cost_usd", None)
     print(f"[diplo] wrote {out}: report.md, items.json, review.csv ({n} rows to review)"
-          + (f"; est. cost ${cost:.3f}" if cost is not None else ""))
+          + ("" if cost is None else f"; est. cost when recorded ${cost:.3f} (this replay made no API calls)"
+             if args.replay else f"; est. cost ${cost:.3f}"))
 
 
 def cmd_safety_report(args):
